@@ -24,6 +24,120 @@ window.addEventListener('touchmove', updateMouseFromEvent, { passive: true });
 window.addEventListener('mouseleave', () => { mouse.x = undefined; mouse.y = undefined; });
 window.addEventListener('touchend', () => { mouse.x = undefined; mouse.y = undefined; });
 
+// --- ERROR CODE / MESSAGE FROM URL (?error=404) ---
+const ERROR_INFO = {
+  '400': { label: 'Bad Request', message: 'The server received an invalid request.' },
+  '401': { label: 'Unauthorized', message: 'Access to the requested page is denied.' },
+  '403': { label: 'Access Denied', message: 'Access to the requested page is denied.' },
+  '404': { label: 'Page Not Found', message: 'The requested page could not be found but may be available again in the future.' },
+  '405': { label: 'Method Not Allowed', message: 'The requested method is not allowed for this page.' },
+  '413': { label: 'Payload Too Large', message: 'The requested payload is too large for this page.' },
+  '429': { label: 'Too Many Requests', message: 'Too many requests. Please try again later.' },
+  '500': { label: 'Internal Server Error', message: 'An internal server error occurred. Please try again later.' },
+  '501': { label: 'Not Implemented', message: 'The requested feature is not implemented.' },
+  '502': { label: 'Bad Gateway', message: 'The server was acting as a gateway or proxy and received an invalid response from the upstream server. Please try again later.' },
+  '503': { label: 'Service Unavailable', message: 'The server is currently unavailable. Please try again later.' },
+  '504': { label: 'Gateway Timeout', message: 'The server was acting as a gateway or proxy and did not receive a timely response from the upstream server. Please try again later.' }
+};
+
+const errorParam = new URLSearchParams(window.location.search).get('error');
+// nginx error_page + SSI inject the code into data-error-code (the query
+// string is not visible to the browser on internal redirects, so ?error=
+// only applies when the page is linked to directly, e.g. local preview)
+const serverCode = (document.body.dataset.errorCode || '').replace(/\D/g, '');
+const activeCode = (errorParam || serverCode || '').trim();
+
+const errorInfo = ERROR_INFO[activeCode];
+
+if (activeCode) {
+  document.body.dataset.errorCode = activeCode;
+  document.title = errorInfo ? activeCode + ' | ' + errorInfo.label : activeCode;
+}
+
+const messageEl = document.querySelector('.ui-layer .message');
+if (messageEl) messageEl.textContent = errorInfo ? errorInfo.message : 'The system has disintegrated.';
+
+// --- STATUS PAGE BANNER (https://status.agoralabs.ch/) ---
+const STATUS_PAGE_URL = 'https://status.agoralabs.ch/';
+const STATUS_PAGE_SLUG = 'agoralabs';
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+
+async function loadStatusBanner() {
+  const banner = document.getElementById('statusBanner');
+  const link = document.getElementById('statusBannerLink');
+  if (!banner || !link) return;
+
+  let page, heartbeatData;
+  try {
+    const [pageRes, heartbeatRes] = await Promise.all([
+      fetch(STATUS_PAGE_URL + 'api/status-page/' + STATUS_PAGE_SLUG),
+      fetch(STATUS_PAGE_URL + 'api/status-page/heartbeat/' + STATUS_PAGE_SLUG)
+    ]);
+    if (!pageRes.ok || !heartbeatRes.ok) return;
+    page = await pageRes.json();
+    heartbeatData = await heartbeatRes.json();
+  } catch (err) {
+    // status page unreachable or blocked (e.g. CORS) - show no banner
+    return;
+  }
+
+  const CHECK_SVG = '<svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"/></svg>';
+
+  const maintenance = (page.maintenanceList || [])[0];
+  const incident = (page.incidents || [])[0];
+  let html = '';
+  let state = '';
+
+  if (maintenance) {
+    // maintenance notice: never shown together with the operational banner
+    state = 'maintenance';
+    html = '<h4>' + escapeHtml(maintenance.title) + '</h4>';
+    if (maintenance.description) {
+      html += '<div class="status-banner-content">' + escapeHtml(maintenance.description) + '</div>';
+    }
+    const slot = (maintenance.timeslotList || [])[0];
+    const fmt = (s) => s ? String(s).replace('T', ' ') : '';
+    if (slot) {
+      html += '<div class="timeslot">' + fmt(slot.startDate) + ' <span class="to">-</span> ' + fmt(slot.endDate) + '</div>';
+    }
+    html += '<div class="timeslot">UTC' + escapeHtml(maintenance.timezoneOffset || '') +
+      ' <span>' + escapeHtml(maintenance.timezone || '') + '</span></div>';
+  } else if (incident) {
+    state = 'incident';
+    html = '<h4>' + escapeHtml(incident.title) + '</h4>';
+    if (incident.content) {
+      html += '<div class="status-banner-content">' + escapeHtml(incident.content) + '</div>';
+    }
+  } else {
+    // latest heartbeat per monitor: 0 = down, 1 = up
+    const latest = Object.values(heartbeatData.heartbeatList || {})
+      .map((list) => list && list[list.length - 1])
+      .filter(Boolean);
+    const down = latest.filter((h) => h.status === 0).length;
+    if (latest.length === 0 || down === 0) {
+      state = 'ok';
+      html = CHECK_SVG + '<span>All Systems Operational</span>';
+    } else if (down === latest.length) {
+      state = 'down';
+      html = 'Major Outage';
+    } else {
+      state = 'down';
+      html = 'Degraded Service';
+    }
+  }
+
+  link.innerHTML = html;
+  banner.dataset.status = state;
+  banner.hidden = false;
+}
+
+loadStatusBanner();
+
 // --- THE PARTICLE CLASS ---
 class Particle {
   constructor(x, y) {
@@ -35,7 +149,7 @@ class Particle {
     this.density = (Math.random() * 25) + 5;
     // maximum distance this particle may stray from its base (keeps shape precise)
     this.maxOffset = 6 + Math.random() * 6; // px
-    this.color = 'rgba(255,215,0,0.85)';
+    this.color = 'rgb(0, 132, 255)';
   }
 
   draw() {
@@ -85,7 +199,7 @@ class Particle {
       this.x = this.baseX + bx * k2;
       this.y = this.baseY + by * k2;
     }
-    this.color = 'rgba(255,215,0,0.85)';
+    this.color = 'rgb(0, 132, 255)';
   }
 }
 

@@ -14,13 +14,22 @@ https://github.com/ViratiAkiraNandhanReddy/404-particle-pro
   <meta name="description" content="Interactive particle-based error page where errors disintegrate and reassemble.">
 </head>
 
-<body data-error-code="">
+<body data-error-code="<!--# echo var="arg_error" default="" -->">
 
   <canvas id="canvas1" aria-hidden="true"></canvas>
 
+  <div id="statusBanner" class="status-banner" hidden>
+    <a id="statusBannerLink" href="https://status.agoralabs.ch/" aria-label="Status page"></a>
+  </div>
+
   <div class="ui-layer" role="region" aria-label="Page actions">
+<<<<<<< HEAD
+    <div class="message">The system has disintegrated.</div>
+    <button id="reassembleBtn" class="btn" aria-label="Reassemble and return Home">Return</button>
+=======
     <div class="message">The system has disintegrated</div>
     <button id="reassembleBtn" class="btn" aria-label="Reassemble and return Home">Reload</button>
+>>>>>>> main
   </div>
   <script src="https://cdn.jsdelivr.net/gh/felix-bieri/particle-pro-error-pages@main/error_assets/script.js"></script>
 </body>

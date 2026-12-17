@@ -4,8 +4,8 @@ https://github.com/ViratiAkiraNandhanReddy/404-particle-pro
 */
 
 :root {
-  --bg: #0b0b0b;
-  --gold: 255, 215, 0
+  --bg: #18171d;
+  --accent: 0, 132, 255
 }
 
 html,
@@ -61,8 +61,8 @@ canvas {
   pointer-events: auto;
   display: inline-block;
   padding: 12px 28px;
-  border: 1px solid rgba(var(--gold), 0.55);
-  color: rgb(var(--gold));
+  border: 1px solid rgba(var(--accent), 0.55);
+  color: rgb(var(--accent));
   background: transparent;
   text-decoration: none;
   text-transform: uppercase;
@@ -74,14 +74,14 @@ canvas {
 }
 
 .btn:focus {
-  outline: 2px solid rgba(var(--gold), 0.25);
+  outline: 2px solid rgba(var(--accent), 0.25);
   outline-offset: 4px
 }
 
 .btn:hover {
-  background: rgb(var(--gold));
-  color: #000;
-  box-shadow: 0 6px 30px rgba(var(--gold), 0.18);
+  background: rgb(var(--accent));
+  color: #fff;
+  box-shadow: 0 6px 30px rgba(var(--accent), 0.18);
   transform: translateY(-2px);
 }
 
@@ -94,4 +94,91 @@ canvas {
     width: 100%;
     padding: 12px 20px
   }
+}
+
+/* Status banner (Uptime Kuma) - exactly one variant is ever shown */
+.status-banner {
+  position: absolute;
+  top: clamp(16px, 4vh, 32px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100% - 32px);
+  pointer-events: auto;
+}
+
+.status-banner a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(15, 15, 15, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-align: center;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.status-banner a:hover,
+.status-banner a:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent), 0.45);
+  outline: none;
+}
+
+.status-banner svg {
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.125em;
+}
+
+.status-banner h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.status-banner-content {
+  max-width: 480px;
+  white-space: pre-line;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.75rem;
+}
+
+.status-banner .timeslot {
+  text-transform: none;
+  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* green: all systems operational */
+.status-banner[data-status="ok"] a {
+  flex-direction: row;
+  color: #9ae37a;
+  border-color: rgba(102, 194, 10, 0.4);
+}
+
+/* blue: scheduled maintenance */
+.status-banner[data-status="maintenance"] a {
+  color: #9ecbff;
+  border-color: rgba(23, 71, 245, 0.45);
+}
+
+/* red: incident or outage */
+.status-banner[data-status="incident"] a,
+.status-banner[data-status="down"] a {
+  color: #ff8f7a;
+  border-color: rgba(194, 41, 10, 0.45);
 }

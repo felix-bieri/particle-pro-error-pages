@@ -1,207 +1,139 @@
 <div align="center">
-  <img src="https://img.shields.io/github/deployments/ViratiAkiraNandhanReddy/404-particle-pro/github-pages?label=GitHub%20Pages&logo=github" alt="GitHub Pages" />
-  <img src="https://img.shields.io/github/repo-size/ViratiAkiraNandhanReddy/404-particle-pro" alt="Repo Size" />
-  <img src="https://api.visitorbadge.io/api/visitors?path=ViratiAkiraNandhanReddy/404-particle-pro&label=Repository%20Visits&style=flat" alt="Visits" />
-  <img src="https://img.shields.io/github/issues/ViratiAkiraNandhanReddy/404-particle-pro" alt="Issues" />
-  <img src="https://img.shields.io/github/stars/ViratiAkiraNandhanReddy/404-particle-pro?style=social" alt="Stars" />
-
-  <h1><a href="https://viratiakiranandhanreddy.github.io/404-particle-pro">404-particle-pro</a></h1>
-  <p><em>Interactive particle-based 404 page where errors disintegrate and reassemble.</em></p>
+  <h1>particle-pro-error-pages</h1>
+  <p><em>A single interactive particle error page for any HTTP error code, with a live status banner.</em></p>
 </div>
 
 ---
 
-## **📎 Why 404-particle-pro?**
+## Why
 
-**404-particle-pro** is a **canvas-powered, generative-art 404 error page** that transforms the classic “Page Not Found” into an immersive experience.
+Instead of maintaining one HTML file per error code, this is **one page**: `index.html` renders the error code, title and message from the URL query string, e.g.:
 
-Instead of static text, the `404` is built from **hundreds of particles** that:
-
-* 🐝 React to mouse & touch movement
-* 🧲 Disintegrate on interaction
-* 🔁 Smoothly reassemble into the original shape
-* ⚡ Run entirely on **Vanilla JavaScript**
-
-Designed for **developers who care about details**, motion, and polish.
-
----
-
-## **📸 Preview**
-
-### **Desktop View**
-
-![Desktop](desktop.png)
-
-### **Mobile View**
-
-![Mobile](mobile%20-%20(iPhone%2014%20Pro%20Max).png)
----
-
-## **✨ Features**
-
-### **1. Particle Typography Engine**
-
-* Text rendered via `<canvas>`
-* Pixel-scanned glyph generation
-* Each pixel becomes an independent particle
-* Base-position locking preserves glyph accuracy
-
-### **2. Interactive Physics**
-
-* Mouse & touch repulsion
-* Density-based force calculation
-* Maximum offset clamping (prevents shape distortion)
-* Smooth easing back to origin
-
-### **3. High-DPI & Responsive Rendering**
-
-* Device Pixel Ratio (DPR) aware
-* Retina-sharp visuals
-* Scales dynamically with viewport size
-* Debounced resize recalculation
-
-### **4. Minimal UI Layer**
-
-* Floating system-style message
-* Accessible reassemble button
-* Keyboard support:
-
-  * `Enter` / `Space` → Reassemble
-  * `Escape` → Exit error state
-
-### **5. Zero Dependencies**
-
-* No libraries
-* No frameworks
-* No assets
-* Single HTML file
-
----
-
-## **🚀 Live Demo**
-
-<kbd>**[/404-particle-pro/](https://viratiakiranandhanreddy.github.io/404-particle-pro)**</kbd>
-
----
-
-## **🛠️ Installation & Setup**
-
-### **1. Clone the Repository**
-
-```bash
-git clone https://github.com/ViratiAkiraNandhanReddy/404-particle-pro.git
+```
+/?error=404
 ```
 
-### **2. Use as GitHub Pages 404**
+The code is built from **hundreds of canvas particles** that:
 
-Rename the file:
+- React to mouse & touch movement
+- Disintegrate on interaction
+- Smoothly reassemble into the original shape
+- Run entirely on **vanilla JavaScript**, zero dependencies
 
-```text
-index.html → 404.html
-```
-
-Push it to the **root of your GitHub Pages repository**.
-
-GitHub Pages automatically serves `404.html` for all invalid routes.
+On top of that, the page shows a **live status banner** from an [Uptime Kuma](https://github.com/louislam/uptime-kuma) status page: either "All Systems Operational" or a maintenance/incident/outage notice — never both — linking to the status page.
 
 ---
 
-## **🧩 Customization**
+## Usage
 
-### **🔹 Change Displayed Text**
+Serve `index.html` and `error_assets/` from the **root** of your host, then link your error pages to it:
+
+```
+https://your-site.example/?error=503
+```
+
+Asset paths in `index.html` are absolute (`/error_assets/...`). This is deliberate: the page is served under whatever path triggered the error, so relative paths would break. It also means the site must live at the domain root.
+
+| Input | Result |
+| --- | --- |
+| `?error=404` (known code) | Particles form `404`, matching title + message |
+| `?error=418` (unknown code) | Particles form `418`, generic message |
+| no parameter | Particles form `Error`, generic message |
+
+Supported codes and their texts live in the `ERROR_INFO` map in `error_assets/script.js`:
+
+`400`, `401`, `403`, `404`, `405`, `413`, `429`, `500`, `501`, `502`, `503`, `504`
+
+---
+
+## Status banner
+
+The banner at the top is fetched from a public Uptime Kuma status page (configured in `error_assets/script.js`):
 
 ```js
-ctx.fillText('404', adjustX, adjustY);
+const STATUS_PAGE_URL = 'https://status.agoralabs.ch/';
+const STATUS_PAGE_SLUG = 'agoralabs';
 ```
 
-Replace with any short word (e.g. `"ERROR"`, `"LOST"`).
+It reads `/api/status-page/:slug` (incidents, maintenance) and `/api/status-page/heartbeat/:slug` (up/down state) and shows exactly one variant:
 
----
+| State | Banner |
+| --- | --- |
+| All monitors up | green "All Systems Operational" |
+| Active maintenance | blue notice with title and time slot |
+| Active incident | red notice with title and content |
+| Monitors down | red "Major Outage" / "Degraded Service" |
 
-### **🔹 Particle Density**
+If the status page is unreachable, the banner simply stays hidden — the error page itself is unaffected.
 
-```js
-const densityCSS = 7;
-```
+### CORS requirement (production)
 
-Lower = fewer particles, higher = denser glyph.
+The page fetches the status API cross-origin, so your reverse proxy must send:
 
----
-
-### **🔹 Interaction Radius**
-
-```js
-const mouse = { radius: 120 };
-```
-
-Controls how far particles react to input.
-
----
-
-### **🔹 Colors & Theme**
-
-```css
-:root {
-  --bg: #0b0b0b;
-  --gold: 255, 215, 0;
+```nginx
+location /api/status-page/ {
+    add_header Access-Control-Allow-Origin "*" always;
+    # ...your existing proxy_pass
 }
 ```
 
----
-
-## **♿ Accessibility**
-
-* Canvas marked `aria-hidden="true"`
-* Semantic button element
-* ARIA labels for screen readers
-* Keyboard-only navigation support
-* Focus-visible outlines
+Without this header, browsers block the request and the banner stays hidden.
 
 ---
 
-## **🧪 Browser Support**
+## Run locally
 
-* Chrome
-* Edge
-* Firefox
-* Safari
-* Mobile browsers
+**With banner (recommended):** the bundled dev server serves the page and proxies `/api/*` to the status page, so no CORS headers are needed:
 
-(Requires Canvas + ES6 support)
+```bash
+python3 dev-server.py
+# open http://localhost:8000/?error=404
+```
 
----
+**Without the banner:** any static file server started from the repository root works, since the assets are loaded from `/error_assets/...`:
 
-## **🤝 Contributing**
+```bash
+python3 -m http.server 8000
+```
 
-Contributions are welcome:
-
-1. Fork the repository
-2. Create a new branch
-3. Commit your changes
-4. Open a Pull Request
+Opening `index.html` directly via `file://` does **not** work (absolute asset paths), so use one of the servers above. The status banner additionally needs a served origin.
 
 ---
 
-## ⭐ Support
+## Customization
 
-<kbd>If you like this project, consider giving it a star ⭐ — it helps a lot.</kbd>
+All in `error_assets/`:
+
+**Colors** — accent color (button, banner hover) and background in `styles.css`:
+
+```css
+:root {
+  --bg: #18171d;
+  --accent: 0, 132, 255
+}
+```
+
+The particle color is set separately in `script.js`:
+
+```js
+this.color = 'rgb(0, 132, 255)';
+```
+
+**Error texts** — edit the `ERROR_INFO` map in `script.js`.
+
+**Particle density** — `const densityCSS = 7;` in `script.js` (lower = denser).
+
+**Interaction radius** — `const mouse = { radius: 120 };` in `script.js`.
 
 ---
 
-## 📝 License
+## Keyboard support
 
-<p align="center"><kbd>&copy; 2025 <a href="https://github.com/ViratiAkiraNandhanReddy">ViratiAkiraNandhanReddy</a>. This project is licensed under the <i>MIT License</i>.</kbd></p>
-
----
-
-## 👤 Author
-
-### Developed by [ViratiAkiraNandhanReddy](https://github.com/ViratiAkiraNandhanReddy)
-
-> 💤 - PASSIVE MAINTENANCE : Mean the project is no longer actively developed ***( NO New Features And Regular Updates )***, but the maintainer will respond only when an issue or PR is raised. Feel free to fork and continue development!
+- `Enter` / `Space` — trigger the Return button
+- `Escape` — return (same as the button)
 
 ---
 
-<h3 align="center"> 🌟 Questions, suggestions, or want to contribute? Open an issue or pull request on GitHub! 🌟 </h3>
+## Credits & License
 
-<p align="center"> <img src="https://capsule-render.vercel.app/api?type=waving&color=0e8fff&height=100&section=footer" width="100%" /> </p>
+Based on [404-particle-pro](https://github.com/ViratiAkiraNandhanReddy/404-particle-pro) by [ViratiAkiraNandhanReddy](https://github.com/ViratiAkiraNandhanReddy), MIT License — see [LICENSE](LICENSE).
