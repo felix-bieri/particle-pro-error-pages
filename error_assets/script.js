@@ -41,11 +41,17 @@ const ERROR_INFO = {
 };
 
 const errorParam = new URLSearchParams(window.location.search).get('error');
-const errorInfo = ERROR_INFO[errorParam];
+// nginx error_page + SSI inject the code into data-error-code (the query
+// string is not visible to the browser on internal redirects, so ?error=
+// only applies when the page is linked to directly, e.g. local preview)
+const serverCode = (document.body.dataset.errorCode || '').replace(/\D/g, '');
+const activeCode = (errorParam || serverCode || '').trim();
 
-if (errorParam) {
-  document.body.dataset.errorCode = errorParam;
-  document.title = errorInfo ? errorParam + ' | ' + errorInfo.label : errorParam;
+const errorInfo = ERROR_INFO[activeCode];
+
+if (activeCode) {
+  document.body.dataset.errorCode = activeCode;
+  document.title = errorInfo ? activeCode + ' | ' + errorInfo.label : activeCode;
 }
 
 const messageEl = document.querySelector('.ui-layer .message');

@@ -26,11 +26,13 @@ On top of that, the page shows a **live status banner** from an [Uptime Kuma](ht
 
 ## Usage
 
-Serve `index.html` and `error_assets/` from any host, then link your error pages to it:
+Serve `index.html` and `error_assets/` from the **root** of your host, then link your error pages to it:
 
 ```
 https://your-site.example/?error=503
 ```
+
+Asset paths in `index.html` are absolute (`/error_assets/...`). This is deliberate: the page is served under whatever path triggered the error, so relative paths would break. It also means the site must live at the domain root.
 
 | Input | Result |
 | --- | --- |
@@ -88,13 +90,13 @@ python3 dev-server.py
 # open http://localhost:8000/?error=404
 ```
 
-**Without the banner:** any static file server works:
+**Without the banner:** any static file server started from the repository root works, since the assets are loaded from `/error_assets/...`:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Opening `index.html` directly via `file://` also works (all asset paths are relative), but the status banner needs a served origin.
+Opening `index.html` directly via `file://` does **not** work (absolute asset paths), so use one of the servers above. The status banner additionally needs a served origin.
 
 ---
 
