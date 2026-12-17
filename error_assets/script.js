@@ -279,7 +279,8 @@ const reassembleBtn = document.getElementById('reassembleBtn');
 if (reassembleBtn) {
   reassembleBtn.addEventListener('click', () => {
     // navigate back if possible, otherwise home
-    window.location.reload();
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = '/';
   });
   reassembleBtn.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') reassembleBtn.click();
