@@ -68,6 +68,9 @@ function escapeHtml(str) {
 }
 
 async function loadStatusBanner() {
+  const code = parseInt(activeCode, 10);
+  if (!(code >= 500 && code < 600)) return;
+
   const banner = document.getElementById('statusBanner');
   const link = document.getElementById('statusBannerLink');
   if (!banner || !link) return;
