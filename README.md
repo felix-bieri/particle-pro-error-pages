@@ -51,8 +51,8 @@ Supported codes and their texts live in the `ERROR_INFO` map in `error_assets/sc
 The banner at the top is fetched from a public Uptime Kuma status page (configured in `error_assets/script.js`):
 
 ```js
-const STATUS_PAGE_URL = 'https://status.agoralabs.ch/';
-const STATUS_PAGE_SLUG = 'agoralabs';
+const STATUS_PAGE_URL = 'https://status.example.ch/';
+const STATUS_PAGE_SLUG = 'example';
 ```
 
 It reads `/api/status-page/:slug` (incidents, maintenance) and `/api/status-page/heartbeat/:slug` (up/down state) and shows exactly one variant:
@@ -78,25 +78,6 @@ location /api/status-page/ {
 ```
 
 Without this header, browsers block the request and the banner stays hidden.
-
----
-
-## Run locally
-
-**With banner (recommended):** the bundled dev server serves the page and proxies `/api/*` to the status page, so no CORS headers are needed:
-
-```bash
-python3 dev-server.py
-# open http://localhost:8000/?error=404
-```
-
-**Without the banner:** any static file server started from the repository root works, since the assets are loaded from `/error_assets/...`:
-
-```bash
-python3 -m http.server 8000
-```
-
-Opening `index.html` directly via `file://` does **not** work (absolute asset paths), so use one of the servers above. The status banner additionally needs a served origin.
 
 ---
 
